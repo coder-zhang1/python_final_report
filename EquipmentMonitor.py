@@ -21,7 +21,7 @@ def audit(func):
             return result
         except Exception as e:
             status = "FAILED"
-            error_info = f"异常类型|{type(e).__name__}"
+            error_info = f"异常类型|{type(e).__name__}|异常消息|{e}"
             raise
         finally:
             use_time = time.perf_counter() - start_time
@@ -38,6 +38,7 @@ class EquipmentMonitor:
     def __init__(self) -> None:
         self.data: list[SensorReading] = []
         self.errors: list[dict] = []
+        self.filename: str = "report.txt"
         self.total_num: int = 0
         self.time_low: str = ""
         self.time_high: str = ""
@@ -65,7 +66,7 @@ class EquipmentMonitor:
         return True
 
     @audit
-    def summarize(self):
+    def summarize(self, filename):
         self.total_num: int = 0
         value_num: int = 0
         self.time_low: str = ""
@@ -78,7 +79,7 @@ class EquipmentMonitor:
         self.temperature_averge_value: float = 0.0
         self.dd: dict = {"A": 0, "B": 0, "C": 0, "D": 0}
 
-        for raw_data in self.load_csv("sensor_data.csv"):
+        for raw_data in self.load_csv(filename):
             self.total_num += 1
             timestamp = str(raw_data.get("timestamp"))
             temperature = raw_data.get("temperature_c")
@@ -272,7 +273,7 @@ class EquipmentMonitor:
         )
         advice = self.maintenance_advice()
         try:
-            with open(filename, "a", encoding="utf-8") as f:
+            with open(filename, "w", encoding="utf-8") as f:
                 f.write(40 * "=" + "\n")
                 f.write(10 * " " + "工业设备监控数据报告\n")
                 cur_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")

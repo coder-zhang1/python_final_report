@@ -1,6 +1,8 @@
 # import random
 import tkinter as tk
 import functools
+import time
+
 from tkinter import ttk, messagebox, filedialog
 from datetime import datetime
 
@@ -20,8 +22,9 @@ def safe_action(func):
         except Exception as e:
             show_info = f"{type(e).__name__}:{e}"
             messagebox.showerror("错误", show_info)
-            log_line = f"回调方法：{func.__name__}|{show_info}\n"
-            with open("ll.log", mode="a", encoding="utf-8") as f:
+            ts = time.strftime("%Y-%m-%d %H:%M:%S")
+            log_line = f"{ts} 回调方法：{func.__name__}|状态：FAILED|异常{show_info}\n"
+            with open("monitor.log", mode="a", encoding="utf-8") as f:
                 f.write(log_line)
 
     return wrapper
@@ -145,7 +148,13 @@ class MonitorApp:
             )
 
     def load_csv(self):
-        self.monitor.summarize()
+        file_path = filedialog.askopenfilename(
+            title="选择文件", filetypes=[("CSV", "*.csv"), ("所有文件", "*.*")]
+        )
+        if not file_path:
+            return
+
+        self.monitor.summarize(file_path)
         self.current_filter = "全部"
         self.combo.set("全部")
         self.refresh_ui()
@@ -229,7 +238,7 @@ class MonitorApp:
             numy_ticks = 4
 
             for i in range(numy_ticks + 1):
-                ratio = (bottom - top) / (numy_ticks + 1)
+                ratio = (bottom - top) / (numy_ticks)
                 val = i / (numy_ticks + 1) * (max_val - min_val) + min_val
                 self.canvas.create_line(
                     leftmargin,
@@ -357,7 +366,7 @@ class MonitorApp:
                 self.monitor.vibration_max_value,
                 self.monitor.vibration_averge_value,
                 self.monitor.temperature_max_value,
-                self.monitor.temperature_max_value,
+                self.monitor.temperature_averge_value,
                 self.monitor.dd,
             )
 
@@ -398,7 +407,7 @@ class MonitorApp:
                 ],
             )
             self.monitor.write_report(file_path)
-            messagebox.showinfo("成功", "报告已保存到{file_path}")
+            messagebox.showinfo("成功", f"报告已保存到{file_path}")
         except Exception as e:
             messagebox.showerror("错误", f"导出失败：{e}")
 

@@ -15,7 +15,7 @@ class SensorReading:
             raise ValueError("数据非法")
         if not (-20 <= self.temperature <= 150):
             raise ValueError("数据非法")
-        if not (0 < self.vibration < 10):
+        if not (0 < self.vibration):
             raise ValueError("数据非法")
 
     @property
